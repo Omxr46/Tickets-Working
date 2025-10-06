@@ -31,10 +31,36 @@ const client = new Client({
 
 client.commands = new Collection();
 
-    // Load commands
+    // Create basic commands if directory doesn't exist
     const fs = await import('fs');
     const path = await import('path');
     
+    // Create basic overview command
+    const overviewCommand = {
+      data: {
+        name: 'overview',
+        description: 'Show all available ticket bot commands',
+        default_member_permissions: '32'
+      },
+      async execute(interaction) {
+        const embed = new EmbedBuilder()
+          .setColor(0xF1C40F)
+          .setTitle('Ticket Bot Commands')
+          .setDescription('Here are all available commands:\n\n' +
+            '**Setup Commands:**\n' +
+            '• `/category` - Create a ticket category\n\n' +
+            '**Management Commands:**\n' +
+            '• `/overview` - Show this help message\n\n' +
+            '**Note:** Bot is running successfully!')
+          .setFooter({ text: 'Light Services Ticket-bot' });
+        await interaction.reply({ embeds: [embed], ephemeral: true });
+      }
+    };
+    
+    client.commands.set('overview', overviewCommand);
+    console.log('Loaded basic overview command');
+    
+    // Try to load from commands directory
     try {
 const commandsPath = path.join(process.cwd(), 'commands');
       console.log('Commands path:', commandsPath);
@@ -46,10 +72,7 @@ if (fs.existsSync(commandsPath)) {
         
   for (const file of commandFiles) {
           try {
-    const filePath = path.join(commandsPath, file);
-            console.log('Loading command from:', filePath);
             const command = await import('./commands/' + file);
-            console.log('Command loaded:', command.default);
             if (command.default?.data?.name) {
               client.commands.set(command.default.data.name, command.default);
               console.log(`Loaded command: ${command.default.data.name}`);
