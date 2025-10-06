@@ -12,6 +12,9 @@ RUN npm ci --omit=dev
 # Copy source
 COPY . .
 
+# Ensure commands directory exists
+RUN mkdir -p commands
+
 ENV NODE_ENV=production
 
 CMD ["npm", "start"]
